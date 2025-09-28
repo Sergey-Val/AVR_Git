@@ -1,0 +1,204 @@
+
+Tachometer _Additional program for Atmega8.elf:     file format elf32-avr
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .text         000000ec  00000000  00000000  00000054  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .data         00000000  00800060  00800060  00000140  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  2 .comment      00000030  00000000  00000000  00000140  2**0
+                  CONTENTS, READONLY
+  3 .note.gnu.avr.deviceinfo 0000003c  00000000  00000000  00000170  2**2
+                  CONTENTS, READONLY
+  4 .debug_aranges 00000028  00000000  00000000  000001ac  2**0
+                  CONTENTS, READONLY, DEBUGGING
+  5 .debug_info   000005fc  00000000  00000000  000001d4  2**0
+                  CONTENTS, READONLY, DEBUGGING
+  6 .debug_abbrev 0000054a  00000000  00000000  000007d0  2**0
+                  CONTENTS, READONLY, DEBUGGING
+  7 .debug_line   000002bb  00000000  00000000  00000d1a  2**0
+                  CONTENTS, READONLY, DEBUGGING
+  8 .debug_frame  00000034  00000000  00000000  00000fd8  2**2
+                  CONTENTS, READONLY, DEBUGGING
+  9 .debug_str    00000352  00000000  00000000  0000100c  2**0
+                  CONTENTS, READONLY, DEBUGGING
+ 10 .debug_loc    00000046  00000000  00000000  0000135e  2**0
+                  CONTENTS, READONLY, DEBUGGING
+ 11 .debug_ranges 00000018  00000000  00000000  000013a4  2**0
+                  CONTENTS, READONLY, DEBUGGING
+
+Disassembly of section .text:
+
+00000000 <__vectors>:
+   0:	12 c0       	rjmp	.+36     	; 0x26 <__ctors_end>
+   2:	19 c0       	rjmp	.+50     	; 0x36 <__bad_interrupt>
+   4:	18 c0       	rjmp	.+48     	; 0x36 <__bad_interrupt>
+   6:	17 c0       	rjmp	.+46     	; 0x36 <__bad_interrupt>
+   8:	16 c0       	rjmp	.+44     	; 0x36 <__bad_interrupt>
+   a:	15 c0       	rjmp	.+42     	; 0x36 <__bad_interrupt>
+   c:	14 c0       	rjmp	.+40     	; 0x36 <__bad_interrupt>
+   e:	13 c0       	rjmp	.+38     	; 0x36 <__bad_interrupt>
+  10:	12 c0       	rjmp	.+36     	; 0x36 <__bad_interrupt>
+  12:	11 c0       	rjmp	.+34     	; 0x36 <__bad_interrupt>
+  14:	10 c0       	rjmp	.+32     	; 0x36 <__bad_interrupt>
+  16:	0f c0       	rjmp	.+30     	; 0x36 <__bad_interrupt>
+  18:	0e c0       	rjmp	.+28     	; 0x36 <__bad_interrupt>
+  1a:	0d c0       	rjmp	.+26     	; 0x36 <__bad_interrupt>
+  1c:	0c c0       	rjmp	.+24     	; 0x36 <__bad_interrupt>
+  1e:	0b c0       	rjmp	.+22     	; 0x36 <__bad_interrupt>
+  20:	0a c0       	rjmp	.+20     	; 0x36 <__bad_interrupt>
+  22:	09 c0       	rjmp	.+18     	; 0x36 <__bad_interrupt>
+  24:	08 c0       	rjmp	.+16     	; 0x36 <__bad_interrupt>
+
+00000026 <__ctors_end>:
+  26:	11 24       	eor	r1, r1
+  28:	1f be       	out	0x3f, r1	; 63
+  2a:	cf e5       	ldi	r28, 0x5F	; 95
+  2c:	d4 e0       	ldi	r29, 0x04	; 4
+  2e:	de bf       	out	0x3e, r29	; 62
+  30:	cd bf       	out	0x3d, r28	; 61
+  32:	17 d0       	rcall	.+46     	; 0x62 <main>
+  34:	59 c0       	rjmp	.+178    	; 0xe8 <_exit>
+
+00000036 <__bad_interrupt>:
+  36:	e4 cf       	rjmp	.-56     	; 0x0 <__vectors>
+
+00000038 <PWM_settings>:
+#include <avr/io.h>
+#include <util/delay.h>
+
+void PWM_settings(void)
+{
+  DDRB |= (1<<PB1); //Make an output at OC1A pin for PWM
+  38:	b9 9a       	sbi	0x17, 1	; 23
+  TCCR1B |= (1<<CS10); //Enable Timer/Counter1 with NO prescaler
+  3a:	8e b5       	in	r24, 0x2e	; 46
+  3c:	81 60       	ori	r24, 0x01	; 1
+  3e:	8e bd       	out	0x2e, r24	; 46
+  TCCR1B |= (1<<WGM13); //Phase and Frequency Correct PWM
+  40:	8e b5       	in	r24, 0x2e	; 46
+  42:	80 61       	ori	r24, 0x10	; 16
+  44:	8e bd       	out	0x2e, r24	; 46
+  TCCR1A |= (1<<COM1A1); //Non-inverted PWM at pin OC1A
+  46:	8f b5       	in	r24, 0x2f	; 47
+  48:	80 68       	ori	r24, 0x80	; 128
+  4a:	8f bd       	out	0x2f, r24	; 47
+  TCNT1 = 0;
+  4c:	1d bc       	out	0x2d, r1	; 45
+  4e:	1c bc       	out	0x2c, r1	; 44
+  ICR1 = 65535;
+  50:	8f ef       	ldi	r24, 0xFF	; 255
+  52:	9f ef       	ldi	r25, 0xFF	; 255
+  54:	97 bd       	out	0x27, r25	; 39
+  56:	86 bd       	out	0x26, r24	; 38
+  OCR1A = 32768;
+  58:	80 e0       	ldi	r24, 0x00	; 0
+  5a:	90 e8       	ldi	r25, 0x80	; 128
+  5c:	9b bd       	out	0x2b, r25	; 43
+  5e:	8a bd       	out	0x2a, r24	; 42
+  60:	08 95       	ret
+
+00000062 <main>:
+}
+
+int main(void)
+{
+    PWM_settings();
+  62:	ea df       	rcall	.-44     	; 0x38 <PWM_settings>
+
+	//Inputs for the buttons
+	DDRD &= ~((1<<PD0) | (1<<PD1));
+  64:	81 b3       	in	r24, 0x11	; 17
+  66:	8c 7f       	andi	r24, 0xFC	; 252
+  68:	81 bb       	out	0x11, r24	; 17
+	PORTD |= (1<<PD0) | (1<<PD1);
+  6a:	82 b3       	in	r24, 0x12	; 18
+  6c:	83 60       	ori	r24, 0x03	; 3
+  6e:	82 bb       	out	0x12, r24	; 18
+
+    while (1) 
+    {
+	  if ((~PIND & (1<<0)) && (ICR1 > 1000) && (OCR1A > 500)) //Increase the frequency
+  70:	80 99       	sbic	0x10, 0	; 16
+  72:	1c c0       	rjmp	.+56     	; 0xac <main+0x4a>
+  74:	86 b5       	in	r24, 0x26	; 38
+  76:	97 b5       	in	r25, 0x27	; 39
+  78:	89 3e       	cpi	r24, 0xE9	; 233
+  7a:	93 40       	sbci	r25, 0x03	; 3
+  7c:	b8 f0       	brcs	.+46     	; 0xac <main+0x4a>
+  7e:	8a b5       	in	r24, 0x2a	; 42
+  80:	9b b5       	in	r25, 0x2b	; 43
+  82:	85 3f       	cpi	r24, 0xF5	; 245
+  84:	91 40       	sbci	r25, 0x01	; 1
+  86:	90 f0       	brcs	.+36     	; 0xac <main+0x4a>
+	  {
+		ICR1 -= 1000;
+  88:	86 b5       	in	r24, 0x26	; 38
+  8a:	97 b5       	in	r25, 0x27	; 39
+  8c:	88 5e       	subi	r24, 0xE8	; 232
+  8e:	93 40       	sbci	r25, 0x03	; 3
+  90:	97 bd       	out	0x27, r25	; 39
+  92:	86 bd       	out	0x26, r24	; 38
+		OCR1A = ICR1 / 2;
+  94:	86 b5       	in	r24, 0x26	; 38
+  96:	97 b5       	in	r25, 0x27	; 39
+  98:	96 95       	lsr	r25
+  9a:	87 95       	ror	r24
+  9c:	9b bd       	out	0x2b, r25	; 43
+  9e:	8a bd       	out	0x2a, r24	; 42
+	#else
+		//round up by default
+		__ticks_dc = (uint32_t)(ceil(fabs(__tmp)));
+	#endif
+
+	__builtin_avr_delay_cycles(__ticks_dc);
+  a0:	83 ed       	ldi	r24, 0xD3	; 211
+  a2:	90 e3       	ldi	r25, 0x30	; 48
+  a4:	01 97       	sbiw	r24, 0x01	; 1
+  a6:	f1 f7       	brne	.-4      	; 0xa4 <main+0x42>
+  a8:	00 c0       	rjmp	.+0      	; 0xaa <main+0x48>
+  aa:	00 00       	nop
+		_delay_ms(50); //Anti-chatter
+	  }
+
+	  if ((~PIND & (1<<1)) && (ICR1 < 64535) && (OCR1A < 32768)) //Decrease the frequency
+  ac:	81 99       	sbic	0x10, 1	; 16
+  ae:	e0 cf       	rjmp	.-64     	; 0x70 <main+0xe>
+  b0:	86 b5       	in	r24, 0x26	; 38
+  b2:	97 b5       	in	r25, 0x27	; 39
+  b4:	87 31       	cpi	r24, 0x17	; 23
+  b6:	9c 4f       	sbci	r25, 0xFC	; 252
+  b8:	d8 f6       	brcc	.-74     	; 0x70 <main+0xe>
+  ba:	8a b5       	in	r24, 0x2a	; 42
+  bc:	9b b5       	in	r25, 0x2b	; 43
+  be:	99 23       	and	r25, r25
+  c0:	bc f2       	brlt	.-82     	; 0x70 <main+0xe>
+	  {
+	    ICR1 += 1000;
+  c2:	86 b5       	in	r24, 0x26	; 38
+  c4:	97 b5       	in	r25, 0x27	; 39
+  c6:	88 51       	subi	r24, 0x18	; 24
+  c8:	9c 4f       	sbci	r25, 0xFC	; 252
+  ca:	97 bd       	out	0x27, r25	; 39
+  cc:	86 bd       	out	0x26, r24	; 38
+	    OCR1A = ICR1 / 2;
+  ce:	86 b5       	in	r24, 0x26	; 38
+  d0:	97 b5       	in	r25, 0x27	; 39
+  d2:	96 95       	lsr	r25
+  d4:	87 95       	ror	r24
+  d6:	9b bd       	out	0x2b, r25	; 43
+  d8:	8a bd       	out	0x2a, r24	; 42
+  da:	83 ed       	ldi	r24, 0xD3	; 211
+  dc:	90 e3       	ldi	r25, 0x30	; 48
+  de:	01 97       	sbiw	r24, 0x01	; 1
+  e0:	f1 f7       	brne	.-4      	; 0xde <main+0x7c>
+  e2:	00 c0       	rjmp	.+0      	; 0xe4 <main+0x82>
+  e4:	00 00       	nop
+  e6:	c4 cf       	rjmp	.-120    	; 0x70 <main+0xe>
+
+000000e8 <_exit>:
+  e8:	f8 94       	cli
+
+000000ea <__stop_program>:
+  ea:	ff cf       	rjmp	.-2      	; 0xea <__stop_program>
